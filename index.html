@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quang Âm Long Tọa - Traceability</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+    body { background: #f5f5f5; padding: 20px 15px; display: flex; justify-content: center; }
+    .phone { width: 375px; height: 812px; background: white; border-radius: 40px; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.2); position: relative; }
+    .screen { height: 100%; padding: 50px 20px 20px; overflow-y: auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .logo { font-style: italic; font-weight: 700; color: #1a5f3d; font-size: 18px; }
+    .back { font-size: 20px; color: #666; cursor: pointer; }
+    .title { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+    .info { font-size: 14px; color: #444; line-height: 1.6; }
+    .owner-link { color: #007AFF; font-weight: 500; text-align: right; margin-top: 10px; cursor: pointer; font-size: 16px; }
+    .section { margin: 25px 0; }
+    .section-title { font-weight: 700; font-size: 18px; margin-bottom: 10px; color: #1a1a1a; }
+    .log-item { background: #f0f0f0; padding: 12px; border-radius: 12px; margin-bottom: 10px; font-size: 14px; }
+    .log-item strong { color: #1a5f3d; }
+    .btn { display: block; width: 100%; padding: 14px; margin: 15px 0; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+    .btn-secondary { background: #ddd; color: #000; }
+    .btn-highlight { background: #000 !important; color: white !important; font-weight: 700 !important; transform: scale(1.03); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+    .input-group { margin: 15px 0; }
+    .input-group label { display: block; margin-bottom: 5px; font-size: 14px; }
+    .input-group input, .input-group select { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; }
+    .checkbox { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: 14px; }
+    .hidden { display: none; }
+    .new-update { background: #e6f7e6; border-left: 4px solid #1a5f3d; padding-left: 10px; }
+    #page2 { background: #e5e5e5; }
+    .confirm-btn { background: #ccc; cursor: not-allowed; }
+    .confirm-btn.active { background: #000; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- TRANG 1 -->
+  <div id="page1" class="screen">
+    <div class="header">
+      <div class="back">Back</div>
+      <div class="logo">Ancarat Silver</div>
+    </div>
+    <div class="title">Quang Âm Long Tọa</div>
+    <div class="info">
+      Serial: <strong>2480/5000</strong><br>
+      Năm phát hành: <strong>2025</strong><br>
+      số lô sản xuất: <strong>ABCXYZ</strong>
+    </div>
+
+    <div class="owner-link" onclick="goToPage('page2')">Tôi là chủ sở hữu/Kích hoạt? →</div>
+
+    <div class="section">
+      <div class="section-title">Tình trạng sản phẩm</div>
+      <div id="initialLog" class="log-item new-update">
+        Sản phẩm <strong>chưa được kích hoạt</strong>. Vui lòng nhập mã chủ sở hữu để bắt đầu hành trình.
+      </div>
+      <div id="logContainer" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- TRANG 2 -->
+  <div id="page2" class="screen hidden">
+    <div class="header">
+      <div class="back" onclick="goToPage('page1')">Back</div>
+      <div style="flex:1; text-align:center; font-weight:700; font-size:18px;">Tôi là chủ sở hữu/Kích hoạt?</div>
+      <div onclick="goToPage('page1')" style="color:#666; cursor:pointer;">Return</div>
+    </div>
+
+    <div class="input-group">
+      <label>Mật mã chủ sở hữu</label>
+      <input type="text" id="ownerCode" placeholder="Nhập mã từ hóa đơn (VD: aaaa)" oninput="checkOwnerCode()" />
+    </div>
+
+    <div class="checkbox">
+      <input type="checkbox" id="transferCheck" onchange="checkTransfer()" />
+      <label for="transferCheck">Chuyển nhượng</label>
+    </div>
+
+    <button id="activateBtn" class="btn btn-secondary" onclick="activateProduct()">KÍCH HOẠT</button>
+    <button id="updateJourneyBtn" class="btn btn-secondary" onclick="updateJourney()">CẬP NHẬT HÀNH TRÌNH</button>
+    <button id="createBtn" class="btn btn-secondary" onclick="alert('Tạo mật khẩu mới...')">tạo mật khẩu mới</button>
+  </div>
+
+  <!-- TRANG 3 -->
+  <div id="page3" class="screen hidden">
+    <div class="header">
+      <div class="back" onclick="goToPage('page2')">Back</div>
+      <div style="flex:1; text-align:center; font-weight:700; font-size:18px;">Cập nhật hành trình</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Lần gần nhất</div>
+      <div id="lastLog" class="log-item">Chưa có dữ liệu</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Lần tiếp theo</div>
+      <div class="input-group">
+        <label>tại cửa hàng</label>
+        <input type="text" id="nextStore" placeholder="VD: Ancarat Cầu Giấy" oninput="checkConfirm()" />
+      </div>
+      <div class="input-group">
+        <label>ngày bán</label>
+        <input type="date" id="nextDate" oninput="checkConfirm()" />
+      </div>
+      <div class="input-group">
+        <label>cho chủ sở hữu</label>
+        <input type="text" id="nextOwner" placeholder="VD: anh Hòa" oninput="checkConfirm()" />
+      </div>
+    </div>
+
+    <button id="confirmBtn" class="btn confirm-btn" disabled onclick="confirmUpdate()">XÁC NHẬN</button>
+  </div>
+</div>
+
+<script>
+  let isValidCode = false;
+  let isActivated = false;
+  let transactionCount = 0;
+  const FIRST_DATE = '2025-10-10';
+  let logHistory = []; // Lưu toàn bộ giao dịch
+
+  function goToPage(pageId) {
+    document.querySelectorAll('.screen').forEach(p => p.classList.add('hidden'));
+    document.getElementById(pageId).classList.remove('hidden');
+    if (pageId === 'page2') resetPage2();
+  }
+
+  function resetPage2() {
+    document.getElementById('ownerCode').value = '';
+    document.getElementById('transferCheck').checked = false;
+    document.getElementById('activateBtn').classList.remove('btn-highlight');
+    document.getElementById('updateJourneyBtn').classList.remove('btn-highlight');
+    document.getElementById('createBtn').classList.remove('btn-highlight');
+    isValidCode = false;
+  }
+
+  function checkOwnerCode() {
+    const code = document.getElementById('ownerCode').value.trim();
+    isValidCode = (code === 'aaaa');
+    updateButtons();
+  }
+
+  function checkTransfer() {
+    updateButtons();
+  }
+
+  function updateButtons() {
+    const activateBtn = document.getElementById('activateBtn');
+    const updateBtn = document.getElementById('updateJourneyBtn');
+    const createBtn = document.getElementById('createBtn');
+    const isTransfer = document.getElementById('transferCheck').checked;
+
+    activateBtn.classList.remove('btn-highlight');
+    updateBtn.classList.remove('btn-highlight');
+    createBtn.classList.remove('btn-highlight');
+
+    if (!isValidCode) return;
+
+    if (isActivated) {
+      isTransfer ? createBtn.classList.add('btn-highlight') : updateBtn.classList.add('btn-highlight');
+    } else {
+      isTransfer ? createBtn.classList.add('btn-highlight') : activateBtn.classList.add('btn-highlight');
+    }
+  }
+
+  function activateProduct() {
+    if (!isValidCode || isActivated) return;
+
+    document.getElementById('nextStore').value = 'Ancarat Nguyễn Trãi';
+    document.getElementById('nextDate').value = FIRST_DATE;
+    document.getElementById('nextOwner').value = 'Nguyễn Văn Nhất';
+
+    const btn = document.getElementById('confirmBtn');
+    btn.disabled = false;
+    btn.classList.add('active');
+
+    goToPage('page3');
+  }
+
+  function updateJourney() {
+    if (!isValidCode || !isActivated) return;
+
+    // Lấy log gần nhất
+    const lastLog = logHistory.length > 0 ? logHistory[logHistory.length - 1].html : 'Chưa có dữ liệu';
+    document.getElementById('lastLog').innerHTML = lastLog;
+
+    document.getElementById('nextStore').value = '';
+    document.getElementById('nextDate').value = '';
+    document.getElementById('nextOwner').value = '';
+
+    const btn = document.getElementById('confirmBtn');
+    btn.disabled = true;
+    btn.classList.remove('active');
+
+    goToPage('page3');
+  }
+
+  function checkConfirm() {
+    const store = document.getElementById('nextStore').value.trim();
+    const date = document.getElementById('nextDate').value;
+    const owner = document.getElementById('nextOwner').value.trim();
+    const btn = document.getElementById('confirmBtn');
+
+    if (store && date && owner) {
+      if (isActivated && date < FIRST_DATE) {
+        alert('Ngày bán lần tiếp theo phải bằng hoặc sau ngày 10/10/2025!');
+        btn.disabled = true;
+        btn.classList.remove('active');
+      } else {
+        btn.disabled = false;
+        btn.classList.add('active');
+      }
+    } else {
+      btn.disabled = true;
+      btn.classList.remove('active');
+    }
+  }
+
+  function confirmUpdate() {
+    const store = document.getElementById('nextStore').value.trim();
+    const date = document.getElementById('nextDate').value;
+    const owner = document.getElementById('nextOwner').value.trim();
+
+    if (!store || !date || !owner) return;
+
+    const formattedDate = new Date(date).toLocaleDateString('vi-VN');
+    transactionCount++;
+
+    // Tạo tiêu đề theo lần
+    const title = transactionCount === 1 ? 'Giao dịch lần đầu:' : `Giao dịch lần thứ ${transactionCount}:`;
+
+    const logHTML = `
+      <div class="log-item">
+        <strong>${title}</strong><br>
+        Tại cửa hàng: <strong>${store}</strong><br>
+        vào ngày: <strong>${formattedDate}</strong><br>
+        cho chủ sở hữu: <strong>${owner}</strong>
+      </div>
+    `;
+
+    // Thêm vào mảng + cập nhật UI
+    logHistory.push({ html: logHTML, date: date });
+
+    // Sắp xếp theo ngày (gần nhất lên đầu)
+    logHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    // Hiển thị lại toàn bộ theo thứ tự mới
+    const container = document.getElementById('logContainer');
+    container.innerHTML = logHistory.map(log => log.html).join('');
+
+    document.getElementById('initialLog').classList.add('hidden');
+    container.classList.remove('hidden');
+
+    isActivated = true;
+    goToPage('page1');
+  }
+</script>
+
+</body>
+</html>
